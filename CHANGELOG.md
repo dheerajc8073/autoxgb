@@ -157,6 +157,9 @@ package and the command stay `autoxgb`.
   origin, and `AUTOXGB_ALLOWED_HOSTS` to change the Host check. A wildcard origin is refused.
 
 ### Fixed
+- `TemporalMetrics.prediction_interval_coverage` now rejects empty inputs and
+  crossed intervals where `lower_bound > upper_bound`, naming the first offending
+  index (#217).
 - `ModelRegistry` now preserves the next version number across deletions and
   reloads so registering a model cannot overwrite a surviving version (#197).
 - `PerformanceMonitor.calculate_trend` now reports rising MAE, MSE, RMSE and
