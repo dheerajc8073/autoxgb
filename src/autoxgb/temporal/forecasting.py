@@ -1,6 +1,7 @@
 """Temporal forecasting with prediction intervals."""
 
-from typing import Dict, List, Optional, Union
+import numbers
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -8,6 +9,25 @@ from pandas.tseries.frequencies import to_offset
 from xgboost import XGBRegressor
 
 from autoxgb.temporal.features import AutoTemporalFeatures
+
+
+def _validate_quantiles(quantiles: object) -> Union[List[float], Tuple[float, float]]:
+    """Validate that ``quantiles`` has two real numbers with ``0 < lower < upper < 1``."""
+    error = f"quantiles must be two numbers with 0 < lower < upper < 1, got {quantiles!r}"
+    if not isinstance(quantiles, (list, tuple)) or len(quantiles) != 2:
+        raise ValueError(error)
+    lower, upper = quantiles
+    if (
+        isinstance(lower, (bool, np.bool_))
+        or isinstance(upper, (bool, np.bool_))
+        or not isinstance(lower, numbers.Real)
+        or not isinstance(upper, numbers.Real)
+    ):
+        raise ValueError(error)
+    lower_f, upper_f = float(lower), float(upper)
+    if not (0 < lower_f < upper_f < 1):
+        raise ValueError(error)
+    return [lower_f, upper_f] if isinstance(quantiles, list) else (lower_f, upper_f)
 
 
 class TemporalForecaster:
@@ -35,14 +55,16 @@ class TemporalForecaster:
         horizon: int = 1,
         frequency: str = "D",
         use_exog: bool = False,
-        quantiles: Optional[List[float]] = None,
+        quantiles: Optional[Union[List[float], Tuple[float, float]]] = None,
         n_estimators: int = 100,
         **xgb_params,
     ):
         self.horizon = horizon
         self.frequency = frequency
         self.use_exog = use_exog
-        self.quantiles = quantiles or [0.025, 0.975]  # 95% interval
+        self.quantiles: Union[List[float], Tuple[float, float]] = (
+            [0.025, 0.975] if quantiles is None else _validate_quantiles(quantiles)
+        )  # 95% interval
         self.n_estimators = n_estimators
         self.xgb_params = xgb_params
 
