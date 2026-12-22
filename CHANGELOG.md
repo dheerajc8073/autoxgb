@@ -185,6 +185,7 @@ package and the command stay `autoxgb`.
   source-map-js). Code is reformatted for black 26's stable style.
 
 ### Fixed
+- `LocalStorage.list` rejects a prefix that is absolute or points outside the storage folder, like the other storage methods, instead of listing files outside it (#486).
 - Reject an unknown `status` in `NotificationService.send_retraining_notification` instead of reporting it as a failed retrain (#464).
 - check_leakage rejects a single string for id_columns and proxy thresholds outside 0 < proxy_warning <= proxy_error <= 1, instead of flagging the declared ID column or silently skipping proxy checks (#478).
 - AutoEncoder rejects a max_categories that is not an integer >= 1 instead of failing during fit or silently target encoding every categorical column.

@@ -100,11 +100,16 @@ class LocalStorage(StorageBackend):
         return self._get_full_path(key).exists()
 
     def list(self, prefix: str = "", suffix: str = "") -> List[str]:
-        """List files matching prefix and suffix."""
+        """List files matching prefix and suffix.
+
+        Raises:
+            ValueError: If ``prefix`` is absolute or resolves outside ``base_path``.
+        """
         results = []
 
         # Determine search directory
         if prefix:
+            self._get_full_path(prefix)
             search_dir = self.base_path / prefix.rstrip("/")
             if not search_dir.exists():
                 # Maybe prefix is partial - search from parent
